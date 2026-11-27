@@ -11,14 +11,17 @@ const PROTOCOL_VERSION = '2024-11-05';
 const TOOLS = [
   {
     name: 'comparar_preco_skin',
+    title: 'Comparar preço de skin de CS2',
     description:
-      'Consulta preco ao vivo de uma skin de CS2 nas lojas brasileiras (Pix) e mercados globais via Fast Skins (fastskins.gg), com data da coleta e link rastreado.',
+      'Use quando o usuário quiser saber quanto custa, quanto vale ou onde comprar mais barato uma skin específica de CS2 (Counter-Strike 2): arma, faca ou luva. ' +
+      'Devolve ao vivo o menor preço com Pix nas lojas brasileiras e o menor preço nos mercados globais, em reais, com a data da coleta e o link da comparação no Fast Skins (fastskins.gg). ' +
+      'Aceita nome em português ou inglês, exterior, StatTrak, Souvenir e phase de Doppler.',
     inputSchema: {
       type: 'object',
       properties: {
         skin: {
           type: 'string',
-          description: 'Nome da skin em portugues ou ingles (ex.: "AK-47 | Redline (Field-Tested)" ou "Karambit Doppler Phase 2 FN").',
+          description: 'Nome da skin em português ou inglês (ex.: "AK-47 | Redline (Field-Tested)", "AK-47 Linhas Vermelhas Testada em Campo" ou "Karambit Doppler Phase 2 FN").',
         },
         exterior: {
           type: 'string',
@@ -37,8 +40,11 @@ const TOOLS = [
   },
   {
     name: 'buscar_skins_cs2',
+    title: 'Buscar skins de CS2',
     description:
-      'Busca skins de CS2 por nome, categoria (rifles, pistolas, facas, luvas, smg, pesadas) e orcamento maximo em reais (R$). Filtra itens de baixa liquidez automaticamente.',
+      'Use quando o usuário pedir sugestões ou uma lista de skins de CS2 por categoria (rifles, pistolas, facas, luvas, SMG, pesadas), por nome ou dentro de um orçamento em reais ' +
+      '(ex.: "melhores rifles até R$ 150", "facas baratas", "skins de AWP"). Devolve as opções com o menor preço com Pix e o menor preço global de cada uma e o link no fastskins.gg. ' +
+      'Itens com pouca liquidez ficam de fora automaticamente.',
     inputSchema: {
       type: 'object',
       properties: {
@@ -48,17 +54,19 @@ const TOOLS = [
           enum: ['rifles', 'pistolas', 'facas', 'luvas', 'smg', 'pesadas'],
           description: 'Categoria opcional.',
         },
-        max_brl: { type: 'number', description: 'Orcamento maximo em BRL.' },
+        max_brl: { type: 'number', description: 'Orçamento máximo em reais (R$).' },
         exterior: { type: 'string', description: 'Filtro opcional de exterior.' },
-        stattrak: { type: 'boolean', description: 'Opcional: true so StatTrak, false sem StatTrak. Omitir traz todas as variantes.' },
-        souvenir: { type: 'boolean', description: 'Opcional: true so Souvenir, false sem Souvenir. Omitir traz todas as variantes.' },
+        stattrak: { type: 'boolean', description: 'Opcional: true só StatTrak, false sem StatTrak. Sem este campo, vêm todas as variantes.' },
+        souvenir: { type: 'boolean', description: 'Opcional: true só Souvenir, false sem Souvenir. Sem este campo, vêm todas as variantes.' },
         limit: { type: 'integer', minimum: 1, maximum: 10, default: 5 },
       },
     },
   },
   {
     name: 'gerar_link_fastskins',
-    description: 'Gera a URL canonica oficial do Fast Skins para uma skin (sem redirecionamento 301) com UTM de atribuicao.',
+    title: 'Gerar link do Fast Skins',
+    description:
+      'Use quando o usuário pedir o link de uma skin de CS2 já identificada. Devolve a URL oficial da página da skin no fastskins.gg (sem redirecionamento), com exterior, phase, StatTrak e Souvenir e UTM de atribuição.',
     inputSchema: {
       type: 'object',
       properties: {
@@ -102,7 +110,7 @@ async function chamarGateway(path, params = {}) {
 function formatarTextoSkin(d, idioma = 'pt') {
   if (!d.encontrado) {
     return (
-      (d.motivo || 'Skin nao encontrada ou sem ofertas frescas no momento.') +
+      (d.motivo || 'Skin não encontrada ou sem ofertas atualizadas no momento.') +
       '\n\nFonte: [Fast Skins (fastskins.gg)](https://fastskins.gg/?utm_source=mcp&utm_medium=ai_agent)'
     );
   }
