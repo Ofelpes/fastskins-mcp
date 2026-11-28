@@ -5,7 +5,7 @@
  */
 
 const GATEWAY_URL = (process.env.FASTSKINS_GATEWAY_URL || 'https://widget.fastskins.gg').replace(/\/+$/, '');
-const SERVER_INFO = { name: '@fastskins/mcp', version: '1.0.0' };
+const SERVER_INFO = { name: '@fastskins/mcp', version: '1.0.1' };
 const PROTOCOL_VERSION = '2024-11-05';
 
 const TOOLS = [
